@@ -1,0 +1,13 @@
+Caso,Entrada,Tipo,Resultado esperado
+1,contacto@colegio.edu.co,Correo electrónico,Válido
+2,correo_incorrecto@,Correo electrónico,Inválido
+3,+57 310 555 8899,Teléfono,Válido
+4,123,Teléfono,Inválido
+5,29/02/2024,Fecha,Válido
+6,29/02/2025,Fecha,Inválido
+7,https://gi.edu.co,URL,Válido
+8,ftp://gi.edu.co,URL,Inválido
+9,ABC123,Placa,Válido
+10,AB1234,Placa,Inválido
+11,1098765432,Documento,Válido
+12,12,Documento,Inválido
