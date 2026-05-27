@@ -14,7 +14,53 @@ class App(tk.Tk):
         self.title('Búsqueda y validación de patrones')
         self.geometry('1050x700')
         self.minsize(900, 600)
+        self.configurar_estilo()
         self.crear_interfaz()
+
+    def configurar_estilo(self):
+        estilo = ttk.Style()
+        estilo.theme_use('clam')
+
+        COLOR_FONDO = '#f5f6fa'
+        COLOR_PRIMARIO = '#2c3e7a'
+        COLOR_ACENTO = '#3498db'
+        COLOR_EXITO = '#27ae60'
+        COLOR_ERROR = '#e74c3c'
+        COLOR_BLANCO = '#ffffff'
+        COLOR_BORDE = '#dcdde1'
+        COLOR_TEXTO = '#2d3436'
+
+        estilo.configure('.', font=('Segoe UI', 10), background=COLOR_FONDO, foreground=COLOR_TEXTO)
+        estilo.configure('TFrame', background=COLOR_FONDO)
+        estilo.configure('TLabel', background=COLOR_FONDO, foreground=COLOR_TEXTO)
+        estilo.configure('TLabelframe', background=COLOR_FONDO, foreground=COLOR_PRIMARIO,
+                         font=('Segoe UI', 10, 'bold'), relief='solid', borderwidth=1)
+        estilo.configure('TLabelframe.Label', background=COLOR_FONDO, foreground=COLOR_PRIMARIO,
+                         font=('Segoe UI', 10, 'bold'))
+        estilo.configure('TNotebook', background=COLOR_FONDO, tabmargins=[2, 5, 2, 0])
+        estilo.configure('TNotebook.Tab', background=COLOR_BORDE, foreground=COLOR_TEXTO,
+                         font=('Segoe UI', 10), padding=[14, 6])
+        estilo.map('TNotebook.Tab', background=[('selected', COLOR_PRIMARIO)],
+                   foreground=[('selected', COLOR_BLANCO)])
+        estilo.configure('TButton', background=COLOR_ACENTO, foreground=COLOR_BLANCO,
+                         font=('Segoe UI', 10), borderwidth=0, focuscolor='none', padding=[12, 6])
+        estilo.map('TButton', background=[('active', '#2980b9'), ('pressed', '#1f618d')])
+        estilo.configure('Success.TButton', background=COLOR_EXITO, foreground=COLOR_BLANCO)
+        estilo.map('Success.TButton', background=[('active', '#1e8449')])
+
+        estilo.configure('Treeview', background=COLOR_BLANCO, foreground=COLOR_TEXTO,
+                         rowheight=32, fieldbackground=COLOR_BLANCO, borderwidth=0,
+                         font=('Consolas', 10))
+        estilo.configure('Treeview.Heading', background=COLOR_PRIMARIO, foreground=COLOR_BLANCO,
+                         font=('Segoe UI', 10, 'bold'), relief='flat', borderwidth=0)
+        estilo.map('Treeview.Heading', background=[('active', '#34495e')])
+        estilo.map('Treeview', background=[('selected', '#d5e8f8')],
+                   foreground=[('selected', COLOR_TEXTO)])
+
+        estilo.configure('Status.TLabel', font=('Segoe UI', 10, 'bold'), padding=[4, 2], background=COLOR_FONDO, foreground='#636e72')
+        estilo.configure('Valid.TLabel', font=('Segoe UI', 10, 'bold'), padding=[4, 2], background=COLOR_FONDO, foreground=COLOR_EXITO)
+        estilo.configure('Invalid.TLabel', font=('Segoe UI', 10, 'bold'), padding=[4, 2], background=COLOR_FONDO, foreground=COLOR_ERROR)
+        estilo.configure('Heading.TLabel', font=('Segoe UI', 12, 'bold'), foreground=COLOR_PRIMARIO)
 
     def crear_interfaz(self):
         notebook = ttk.Notebook(self)
@@ -36,27 +82,30 @@ class App(tk.Tk):
         frame_texto = ttk.LabelFrame(self.tab_busqueda, text='Texto o archivo a analizar')
         frame_texto.pack(fill='both', expand=True, padx=10, pady=8)
 
-        self.texto = tk.Text(frame_texto, height=12, wrap='word')
+        self.texto = tk.Text(frame_texto, height=12, wrap='word',
+                              font=('Consolas', 11), relief='flat', borderwidth=2,
+                              insertbackground='#2c3e7a', padx=6, pady=6)
         self.texto.pack(fill='both', expand=True, padx=8, pady=8)
         self.texto.insert('1.0', 'Ejemplo: contacto@colegio.edu.co, +57 310 555 8899, 25/05/2026, https://gi.edu.co, ABC123, 1098765432')
 
         botones = ttk.Frame(self.tab_busqueda)
         botones.pack(fill='x', padx=10)
-        ttk.Button(botones, text='Cargar archivo .txt', command=self.cargar_txt).pack(side='left', padx=5)
-        ttk.Button(botones, text='Analizar texto', command=self.analizar_texto).pack(side='left', padx=5)
-        ttk.Button(botones, text='Limpiar', command=self.limpiar_busqueda).pack(side='left', padx=5)
+        ttk.Button(botones, text='Cargar archivo .txt', command=self.cargar_txt).pack(side='left', padx=4)
+        ttk.Button(botones, text='Analizar texto', command=self.analizar_texto, style='Success.TButton').pack(side='left', padx=4)
+        ttk.Button(botones, text='Limpiar', command=self.limpiar_busqueda).pack(side='left', padx=4)
 
         frame_resultados = ttk.LabelFrame(self.tab_busqueda, text='Coincidencias encontradas')
         frame_resultados.pack(fill='both', expand=True, padx=10, pady=8)
 
         columnas = ('patron', 'valor', 'posicion', 'estado')
-        self.tabla = ttk.Treeview(frame_resultados, columns=columnas, show='headings')
+        self.tabla = ttk.Treeview(frame_resultados, columns=columnas, show='headings',
+                                   selectmode='browse')
         for col, titulo, ancho in [
             ('patron', 'Patrón', 180), ('valor', 'Valor detectado', 350),
             ('posicion', 'Posición', 80), ('estado', 'Estado', 100)
         ]:
             self.tabla.heading(col, text=titulo)
-            self.tabla.column(col, width=ancho)
+            self.tabla.column(col, width=ancho, anchor='center')
         self.tabla.pack(fill='both', expand=True, padx=8, pady=8)
 
     def crear_tab_formulario(self):
@@ -75,29 +124,36 @@ class App(tk.Tk):
             ('Contraseña segura', validar_password, 'Clave2026!'),
         ]
 
+        self._crear_formulario(contenedor, datos)
+
+    def _crear_formulario(self, contenedor, datos):
         for fila, (nombre, validador, ejemplo) in enumerate(datos):
-            ttk.Label(contenedor, text=nombre).grid(row=fila, column=0, sticky='w', padx=8, pady=6)
-            entrada = ttk.Entry(contenedor, width=45)
-            entrada.grid(row=fila, column=1, sticky='ew', padx=8, pady=6)
+            ttk.Label(contenedor, text=nombre, width=26, anchor='w').grid(row=fila, column=0, sticky='w', padx=(12, 4), pady=7)
+            entrada = ttk.Entry(contenedor, width=45, font=('Consolas', 11))
+            entrada.grid(row=fila, column=1, sticky='ew', padx=4, pady=7)
             entrada.insert(0, ejemplo)
-            estado = ttk.Label(contenedor, text='Pendiente')
-            estado.grid(row=fila, column=2, sticky='w', padx=8, pady=6)
+            estado = ttk.Label(contenedor, text='⏳ Pendiente', style='Status.TLabel', width=16, anchor='center')
+            estado.grid(row=fila, column=2, sticky='w', padx=4, pady=7)
             entrada.bind('<KeyRelease>', lambda e, n=nombre: self.validar_campo(n))
             self.campos[nombre] = (entrada, estado, validador)
 
         contenedor.columnconfigure(1, weight=1)
-        ttk.Button(contenedor, text='Validar formulario', command=self.validar_formulario).grid(row=len(datos), column=1, sticky='e', padx=8, pady=12)
+        ttk.Button(contenedor, text='Validar formulario', command=self.validar_formulario,
+                   style='Success.TButton').grid(row=len(datos), column=1, sticky='e', padx=4, pady=(6, 12))
 
     def crear_tab_automata(self):
         frame = ttk.LabelFrame(self.tab_automata, text='Validación de correo mediante autómata')
         frame.pack(fill='both', expand=True, padx=10, pady=10)
 
-        ttk.Label(frame, text='Correo a validar:').pack(anchor='w', padx=8, pady=5)
-        self.correo_automata = ttk.Entry(frame, width=60)
-        self.correo_automata.pack(fill='x', padx=8, pady=5)
+        ttk.Label(frame, text='Correo a validar:', style='Heading.TLabel').pack(anchor='w', padx=8, pady=(8, 2))
+        self.correo_automata = ttk.Entry(frame, width=60, font=('Consolas', 12))
+        self.correo_automata.pack(fill='x', padx=8, pady=(2, 8))
         self.correo_automata.insert(0, 'estudiante@colegio.edu.co')
-        ttk.Button(frame, text='Ejecutar autómata', command=self.ejecutar_automata).pack(anchor='w', padx=8, pady=5)
-        self.salida_automata = tk.Text(frame, height=20, wrap='word')
+        ttk.Button(frame, text='Ejecutar autómata', command=self.ejecutar_automata,
+                   style='Success.TButton').pack(anchor='w', padx=8, pady=(0, 8))
+        self.salida_automata = tk.Text(frame, height=20, wrap='word',
+                                       font=('Consolas', 11), relief='flat', borderwidth=2,
+                                       padx=8, pady=8)
         self.salida_automata.pack(fill='both', expand=True, padx=8, pady=8)
 
     def cargar_txt(self):
@@ -131,9 +187,9 @@ class App(tk.Tk):
         entrada, estado, validador = self.campos[nombre]
         valor = entrada.get()
         if validador(valor):
-            estado.config(text='✓ Válido', foreground='green')
+            estado.config(text='✓ Válido', style='Valid.TLabel')
         else:
-            estado.config(text='✗ Inválido', foreground='red')
+            estado.config(text='✗ Inválido', style='Invalid.TLabel')
 
     def validar_formulario(self):
         errores = []
@@ -151,9 +207,16 @@ class App(tk.Tk):
         correo = self.correo_automata.get()
         aceptado, traza = validar_email_automata(correo)
         self.salida_automata.delete('1.0', 'end')
-        self.salida_automata.insert('end', 'Resultado: ' + ('ACEPTADO' if aceptado else 'RECHAZADO') + '\n\n')
-        self.salida_automata.insert('end', 'Traza del autómata:\n')
-        self.salida_automata.insert('end', '\n'.join(traza))
+        self.salida_automata.tag_config('resultado_valido', foreground='#27ae60', font=('Segoe UI', 12, 'bold'))
+        self.salida_automata.tag_config('resultado_invalido', foreground='#e74c3c', font=('Segoe UI', 12, 'bold'))
+        self.salida_automata.tag_config('encabezado', foreground='#2c3e7a', font=('Segoe UI', 11, 'bold'))
+        self.salida_automata.tag_config('traza', foreground='#2d3436', font=('Consolas', 11))
+        resultado = '✓ ACEPTADO' if aceptado else '✗ RECHAZADO'
+        tag = 'resultado_valido' if aceptado else 'resultado_invalido'
+        self.salida_automata.insert('end', resultado + '\n\n', tag)
+        self.salida_automata.insert('end', 'Traza del autómata:\n', 'encabezado')
+        for linea in traza:
+            self.salida_automata.insert('end', linea + '\n', 'traza')
 
 
 if __name__ == '__main__':
